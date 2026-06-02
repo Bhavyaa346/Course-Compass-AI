@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a14;--bg2:#111120;--bg3:#181830;--bg4:#1e1e38;
+  --card:#14142a;--card2:#1a1a35;
+  --border:#2a2a50;--border2:#353560;
+  --text:#e8e8f5;--text2:#9898c0;--text3:#5858a0;
+  --accent:#6c63ff;--accent2:#8b7fff;--accentglow:rgba(108,99,255,0.2);
+  --teal:#00d4aa;--teal2:rgba(0,212,170,0.15);
+  --amber:#f59e0b;--amber2:rgba(245,158,11,0.15);
+  --rose:#f43f5e;--rose2:rgba(244,63,94,0.15);
+  --blue:#3b82f6;--blue2:rgba(59,130,246,0.15);
+  --green:#22c55e;--green2:rgba(34,197,94,0.15);
+  --radius:12px;--radius2:20px;
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;font-size:14px;line-height:1.6;overflow-x:hidden}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);flex-shrink:0;display:flex;flex-direction:column;padding:24px 0}
+.main{flex:1;overflow-y:auto;overflow-x:hidden}
+.content{padding:28px;max-width:1100px}
+
+/* Sidebar */
+.logo{padding:0 20px 24px;border-bottom:1px solid var(--border)}
+.logo h1{font-family:var(--font-head);font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.3px}
+.logo p{font-size:11px;color:var(--text3);margin-top:2px}
+.nav{padding:20px 0;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .2s;border-left:3px solid transparent;position:relative}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--accent2);background:var(--accentglow);border-left-color:var(--accent)}
+.nav-icon{width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-badge{position:absolute;right:14px;background:var(--accent);color:#fff;font-size:10px;padding:2px 6px;border-radius:20px;font-weight:700}
+.sidebar-bottom{padding:16px 20px;border-top:1px solid var(--border)}
+.theme-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text2);font-size:12px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);transition:all .2s}
+.theme-toggle:hover{border-color:var(--accent);color:var(--text)}
+
+/* Header */
+.header{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);position:sticky;top:0;z-index:10;backdrop-filter:blur(20px)}
+.header h2{font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:-0.4px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:8px 14px;width:280px;transition:border-color .2s}
+.search-bar:focus-within{border-color:var(--accent)}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:var(--font-body);width:100%;flex:1}
+.search-bar input::placeholder{color:var(--text3)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:var(--font-body);font-size:13px;font-weight:500;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-ghost{background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--text)}
+
+/* Sections */
+.section{display:none}
+.section.active{display:block}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border);border-radius:var(--radius2);padding:40px 36px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,var(--accentglow),transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-40px;left:200px;width:200px;height:200px;background:radial-gradient(circle,rgba(0,212,170,0.1),transparent 70%);pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--accentglow);border:1px solid var(--accent);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--accent2);margin-bottom:16px;letter-spacing:0.5px}
+.hero h1{font-family:var(--font-head);font-size:38px;font-weight:800;line-height:1.1;letter-spacing:-1px;background:linear-gradient(135deg,var(--text) 40%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.hero p{color:var(--text2);font-size:15px;max-width:520px;margin-bottom:24px;line-height:1.7}
+.hero-actions{display:flex;gap:12px;align-items:center}
+.hero-stats{display:flex;gap:32px;margin-top:28px;padding-top:24px;border-top:1px solid var(--border)}
+.stat{text-align:left}
+.stat-num{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--accent2)}
+.stat-label{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* Cards */
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.card:hover{border-color:var(--border2);transform:translateY(-2px);background:var(--card2)}
+.card::after{content:'';position:absolute;inset:0;border-radius:var(--radius);opacity:0;transition:opacity .25s;background:radial-gradient(circle at 50% 0%,var(--accentglow),transparent 70%)}
+.card:hover::after{opacity:1}
+.card-icon{font-size:28px;margin-bottom:12px;display:block}
+.card-title{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:6px}
+.card-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:14px}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.tag-blue{background:var(--blue2);color:var(--blue)}
+.tag-green{background:var(--green2);color:var(--green)}
+.tag-amber{background:var(--amber2);color:var(--amber)}
+.tag-rose{background:var(--rose2);color:var(--rose)}
+.tag-teal{background:var(--teal2);color:var(--teal)}
+.tag-accent{background:var(--accentglow);color:var(--accent2)}
+.explore-btn{background:transparent;border:1px solid var(--border2);border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--accent2);cursor:pointer;transition:all .2s}
+.explore-btn:hover{background:var(--accentglow);border-color:var(--accent)}
+
+/* Section headers */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.sec-title{font-family:var(--font-head);font-size:18px;font-weight:700;letter-spacing:-0.3px}
+.sec-sub{font-size:12px;color:var(--text3);margin-top:3px}
+
+/* Course detail */
+.detail-hero{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--border);border-radius:var(--radius2);padding:32px;margin-bottom:20px;display:flex;gap:28px;align-items:flex-start}
+.detail-icon{font-size:52px;flex-shrink:0;width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:var(--accentglow);border-radius:16px;border:1px solid var(--accent)}
+.detail-info{flex:1}
+.detail-info h2{font-family:var(--font-head);font-size:26px;font-weight:800;margin-bottom:8px;letter-spacing:-0.5px}
+.detail-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.detail-desc{font-size:14px;color:var(--text2);line-height:1.7}
+.detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.info-card h3{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:12px;color:var(--accent2)}
+.skill-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-size:12px;margin:3px;color:var(--text2)}
+.salary-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.salary-label{font-size:12px;color:var(--text2);width:140px;flex-shrink:0}
+.salary-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.salary-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--accent))}
+.salary-val{font-size:12px;font-weight:600;color:var(--teal);width:70px;text-align:right}
+
+/* Platforms */
+.platform-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;transition:all .25s}
+.platform-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.platform-header{display:flex;align-items:center;gap:10px}
+.platform-logo{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.platform-name{font-weight:700;font-size:13px}
+.platform-tag{font-size:11px;color:var(--text3)}
+.platform-meta{display:flex;gap:8px;flex-wrap:wrap}
+.stars{color:var(--amber);font-size:12px}
+.platform-btn{width:100%;padding:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--accent2);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font-body)}
+.platform-btn:hover{background:var(--accentglow);border-color:var(--accent)}
+
+/* Recommendation */
+.rec-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);padding:28px;margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px}
+.form-select,.form-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;font-family:var(--font-body);outline:none;transition:border-color .2s;-webkit-appearance:none}
+.form-select:focus,.form-input:focus{border-color:var(--accent)}
+option{background:var(--bg3)}
+.chip-group{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s}
+.chip.selected{background:var(--accentglow);border-color:var(--accent);color:var(--accent2)}
+.rec-result{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px;display:flex;gap:16px;align-items:flex-start}
+.rec-rank{width:32px;height:32px;border-radius:50%;background:var(--accentglow);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:13px;color:var(--accent2);flex-shrink:0}
+.rec-info h4{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:4px}
+.rec-info p{font-size:12px;color:var(--text2);margin-bottom:8px}
+.match-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;width:180px}
+.match-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:2px}
+.match-text{font-size:11px;color:var(--teal);margin-left:8px;font-weight:600}
+
+/* Roadmap */
+.roadmap-selector{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.road-tab{padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.road-tab.active{background:var(--accentglow);border-color:var(--accent);color:var(--accent2)}
+.roadmap-container{display:flex;gap:32px}
+.roadmap-track{flex:1;display:flex;flex-direction:column;align-items:center;gap:0}
+.road-node{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;width:280px;display:flex;align-items:center;gap:12px;position:relative;cursor:pointer;transition:all .2s}
+.road-node:hover{border-color:var(--accent);background:var(--card2)}
+.road-node.milestone{border-color:var(--accent);background:var(--accentglow)}
+.road-node.milestone .road-num{background:var(--accent);color:#fff}
+.road-num{width:28px;height:28px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:var(--accent2)}
+.road-text{flex:1}
+.road-text h4{font-size:13px;font-weight:700;margin-bottom:2px}
+.road-text p{font-size:11px;color:var(--text3)}
+.road-connector{width:2px;height:28px;background:linear-gradient(to bottom,var(--accent),var(--teal));opacity:0.4}
+.roadmap-panel{width:220px;flex-shrink:0}
+.panel-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.panel-card h3{font-size:12px;font-weight:700;color:var(--accent2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* Comparison */
+.comparison-table{background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;margin-top:16px}
+.comp-header{display:grid;background:var(--bg3);border-bottom:1px solid var(--border);padding:0}
+.comp-row{display:grid;border-bottom:1px solid var(--border);transition:background .2s}
+.comp-row:hover{background:var(--bg3)}
+.comp-row:last-child{border-bottom:none}
+.comp-cell{padding:14px 16px;font-size:13px;display:flex;align-items:center;border-right:1px solid var(--border)}
+.comp-cell:last-child{border-right:none}
+.comp-cell.label{color:var(--text2);font-weight:600;font-size:12px}
+.winner-badge{background:var(--green2);color:var(--green);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;margin-left:6px}
+
+/* Chatbot */
+.chat-container{display:flex;flex-direction:column;height:550px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden}
+.chat-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg3)}
+.chat-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:16px}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;align-items:flex-start;max-width:85%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.msg.bot .msg-avatar{background:linear-gradient(135deg,var(--accent),var(--teal))}
+.msg.user .msg-avatar{background:var(--bg3);border:1px solid var(--border)}
+.msg-bubble{padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.6}
+.msg.bot .msg-bubble{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-top-left-radius:2px}
+.msg.user .msg-bubble{background:var(--accent);color:#fff;border-top-right-radius:2px}
+.chat-suggestions{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;background:var(--bg3)}
+.chat-chip{padding:5px 12px;border:1px solid var(--border2);border-radius:20px;font-size:11px;color:var(--text2);cursor:pointer;transition:all .2s;background:var(--card)}
+.chat-chip:hover{border-color:var(--accent);color:var(--accent2);background:var(--accentglow)}
+.chat-input-area{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;background:var(--bg)}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:13px;font-family:var(--font-body);outline:none;resize:none;transition:border-color .2s}
+.chat-input:focus{border-color:var(--accent)}
+.send-btn{background:var(--accent);border:none;border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;transition:all .2s;flex-shrink:0}
+.send-btn:hover{background:var(--accent2);transform:scale(1.05)}
+.typing{display:flex;gap:4px;align-items:center;padding:8px 12px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:bounce 1.4s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:scale(1)}40%{transform:scale(1.3)}}
+
+/* Trending */
+.trending-header{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.trend-metric{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center}
+.trend-num{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--accent2)}
+.trend-label{font-size:12px;color:var(--text3);margin-top:4px}
+.trend-up{color:var(--green);font-size:11px;font-weight:600;margin-top:2px}
+.bar-chart{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.bar-chart h3{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:16px;color:var(--accent2)}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bar-label{font-size:12px;color:var(--text2);width:160px;flex-shrink:0}
+.bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width 1s ease}
+.bar-val{font-size:12px;font-weight:600;color:var(--teal);width:40px;text-align:right}
+
+/* Favorites */
+.fav-empty{text-align:center;padding:60px 20px;color:var(--text3)}
+.fav-empty .emoji{font-size:48px;margin-bottom:16px;display:block}
+.fav-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;gap:14px;align-items:center;margin-bottom:12px;cursor:pointer;transition:all .2s}
+.fav-card:hover{border-color:var(--border2);background:var(--card2)}
+.fav-icon{font-size:28px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border-radius:12px;flex-shrink:0}
+.fav-info{flex:1}
+.fav-info h4{font-weight:700;font-size:14px;margin-bottom:4px}
+.fav-info p{font-size:12px;color:var(--text2)}
+.fav-actions{display:flex;gap:8px}
+.remove-btn{background:var(--rose2);border:1px solid var(--rose);border-radius:8px;padding:6px 12px;color:var(--rose);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.remove-btn:hover{background:var(--rose);color:#fff}
+
+/* Career */
+.career-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.career-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.career-card h3{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:14px;color:var(--accent2)}
+.job-role{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.job-role:last-child{border-bottom:none}
+.role-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.growth-path{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.growth-step{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600}
+.growth-arrow{color:var(--accent2);font-size:14px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* Notification */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 18px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:999;opacity:0;transform:translateY(20px);transition:all .3s;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast-icon{font-size:18px}
+
+/* Loading */
+.loading{display:flex;justify-content:center;align-items:center;padding:40px;color:var(--text3);gap:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+
+/* Responsive tweaks */
+@media(max-width:800px){.sidebar{width:58px}.nav-item span{display:none}.nav-badge{display:none}.logo p,.logo h1{display:none}.grid-4{grid-template-columns:repeat(2,1fr)}.grid-5{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:1fr}.career-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+
+.progress-ring{display:inline-flex;align-items:center;justify-content:center;position:relative}
+.circle-chart{transform:rotate(-90deg)}
+.circle-bg{fill:none;stroke:var(--border);stroke-width:3}
+.circle-fill{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.progress-text{position:absolute;font-size:11px;font-weight:700;color:var(--accent2);font-family:var(--font-head)}
+
+.ai-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--accentglow),var(--teal2));border:1px solid var(--accent);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;color:var(--teal);letter-spacing:0.5px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">
+    <h1>◈ CourseCompass</h1>
+    <p>AI Learning Navigator</p>
+  </div>
+  <nav class="nav" id="nav">
+    <div class="nav-item active" onclick="navigate('home')"><span class="nav-icon">🏠</span><span>Home</span></div>
+    <div class="nav-item" onclick="navigate('recommend')"><span class="nav-icon">✨</span><span>AI Recommendations</span></div>
+    <div class="nav-item" onclick="navigate('roadmap')"><span class="nav-icon">🗺️</span><span>Learning Roadmap</span></div>
+    <div class="nav-item" onclick="navigate('compare')"><span class="nav-icon">⚖️</span><span>Compare Courses</span></div>
+    <div class="nav-item" onclick="navigate('chat')"><span class="nav-icon">💬</span><span>AI Career Guide</span></div>
+    <div class="nav-item" onclick="navigate('trending')"><span class="nav-icon">📈</span><span>Trending</span></div>
+    <div class="nav-item" onclick="navigate('favorites')"><span class="nav-icon">❤️</span><span>Favorites</span><span class="nav-badge" id="fav-badge">0</span></div>
+    <div class="nav-item" onclick="navigate('career')"><span class="nav-icon">🚀</span><span>Career Mapping</span></div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 <span>Dark Mode</span></div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <h2 id="page-title">Explore Courses</h2>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Search courses, skills..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <div class="header-actions">
+      <span class="ai-badge">✦ AI Powered</span>
+      <button class="btn btn-primary" onclick="navigate('recommend')">Get Recommendations →</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== HOME ===== -->
+    <div id="sec-home" class="section active">
+      <div class="hero">
+        <div class="hero-tag">✦ AI-Powered Learning Platform</div>
+        <h1>Navigate Your<br>Learning Journey</h1>
+        <p>Discover the perfect course, compare platforms, get personalized AI recommendations, and build your career in tech — all in one place.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="navigate('recommend')">🎯 Get AI Recommendations</button>
+          <button class="btn btn-ghost" onclick="navigate('roadmap')">📍 View Roadmaps</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Categories</div></div>
+          <div class="stat"><div class="stat-num">10</div><div class="stat-label">Top Platforms</div></div>
+          <div class="stat"><div class="stat-num">AI</div><div class="stat-label">Powered Guide</div></div>
+          <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Roadmaps</div></div>
+        </div>
+      </div>
+
+      <div class="sec-header">
+        <div><div class="sec-title">Explore Categories</div><div class="sec-sub">Choose your learning path</div></div>
+      </div>
+      <div class="grid grid-4" id="categoryGrid"></div>
+    </div>
+
+    <!-- ===== COURSE DETAIL ===== -->
+    <div id="sec-detail" class="section">
+      <button class="btn btn-ghost" onclick="navigate('home')" style="margin-bottom:16px">← Back to Categories</button>
+      <div id="detail-content"></div>
+    </div>
+
+    <!-- ===== AI RECOMMEND ===== -->
+    <div id="sec-recommend" class="section">
+      <div class="sec-header"><div><div class="sec-title">✨ AI Course Recommendations</div><div class="sec-sub">Personalized learning paths powered by AI</div></div></div>
+      <div class="rec-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Your Interest</label>
+            <select class="form-select" id="r-interest">
+              <option value="">Select category...</option>
+              <option>Artificial Intelligence</option><option>Machine Learning</option>
+              <option>Data Science</option><option>Web Development</option>
+              <option>Cybersecurity</option><option>Cloud Computing</option>
+              <option>Mobile App Development</option><option>UI/UX Design</option>
+              <option>DevOps</option><option>Programming Languages</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Learning Goal</label>
+            <select class="form-select" id="r-goal">
+              <option value="">Select goal...</option>
+              <option>Get a Job</option><option>Career Switch</option>
+              <option>Skill Upgrade</option><option>Start Freelancing</option>
+              <option>Academic Research</option><option>Personal Projects</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label class="form-label">Skill Level</label>
+          <div class="chip-group">
+            <div class="chip" onclick="selectChip(this,'level')">🌱 Beginner</div>
+            <div class="chip" onclick="selectChip(this,'level')">⚡ Intermediate</div>
+            <div class="chip" onclick="selectChip(this,'level')">🔥 Advanced</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:20px">
+          <label class="form-label">Weekly Study Hours</label>
+          <div class="chip-group">
+            <div class="chip" onclick="selectChip(this,'hours')">1–3 hrs</div>
+            <div class="chip" onclick="selectChip(this,'hours')">4–7 hrs</div>
+            <div class="chip" onclick="selectChip(this,'hours')">8–15 hrs</div>
+            <div class="chip" onclick="selectChip(this,'hours')">15+ hrs</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="generateRecommendations()" style="width:100%;padding:12px;font-size:14px">✨ Generate AI Recommendations</button>
+      </div>
+      <div id="rec-results"></div>
+    </div>
+
+    <!-- ===== ROADMAP ===== -->
+    <div id="sec-roadmap" class="section">
+      <div class="sec-header"><div><div class="sec-title">🗺️ Learning Roadmaps</div><div class="sec-sub">Visual step-by-step learning paths</div></div></div>
+      <div class="roadmap-selector" id="roadmap-tabs"></div>
+      <div class="roadmap-container">
+        <div class="roadmap-track" id="roadmap-track"></div>
+        <div class="roadmap-panel" id="roadmap-panel"></div>
+      </div>
+    </div>
+
+    <!-- ===== COMPARE ===== -->
+    <div id="sec-compare" class="section">
+      <div class="sec-header"><div><div class="sec-title">⚖️ Compare Courses</div><div class="sec-sub">Side-by-side comparison of top courses</div></div></div>
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+        <select class="form-select" id="comp-a" style="flex:1;min-width:160px" onchange="updateComparison()">
+          <option value="">Select Course A...</option>
+        </select>
+        <select class="form-select" id="comp-b" style="flex:1;min-width:160px" onchange="updateComparison()">
+          <option value="">Select Course B...</option>
+        </select>
+        <select class="form-select" id="comp-c" style="flex:1;min-width:160px" onchange="updateComparison()">
+          <option value="">Select Course C (optional)...</option>
+        </select>
+      </div>
+      <div id="comparison-result"></div>
+    </div>
+
+    <!-- ===== CHATBOT ===== -->
+    <div id="sec-chat" class="section">
+      <div class="sec-header"><div><div class="sec-title">💬 AI Career Guidance</div><div class="sec-sub">Your personal AI career counselor</div></div></div>
+      <div class="chat-container">
+        <div class="chat-header">
+          <div class="chat-avatar">🤖</div>
+          <div><div style="font-weight:700;font-size:14px">CourseCompass AI</div><div style="font-size:11px;color:var(--teal)">● Online · Career & Learning Expert</div></div>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg bot">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble">Hi! I'm your AI Career Guide. I can help you choose courses, plan your learning journey, and discover career opportunities in tech. What would you like to know?</div>
+          </div>
+        </div>
+        <div class="chat-suggestions">
+          <div class="chat-chip" onclick="sendSuggestion(this)">🎯 How do I become a Data Scientist?</div>
+          <div class="chat-chip" onclick="sendSuggestion(this)">☁️ Which cloud cert is best?</div>
+          <div class="chat-chip" onclick="sendSuggestion(this)">🤖 Skills for AI engineer?</div>
+          <div class="chat-chip" onclick="sendSuggestion(this)">💻 Learn Web Dev roadmap</div>
+        </div>
+        <div class="chat-input-area">
+          <textarea class="chat-input" id="chat-input" placeholder="Ask about courses, careers, skills..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+          <button class="send-btn" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TRENDING ===== -->
+    <div id="sec-trending" class="section">
+      <div class="sec-header"><div><div class="sec-title">📈 Trending Courses Dashboard</div><div class="sec-sub">Real-time popularity insights</div></div></div>
+      <div class="trending-header" id="trend-metrics"></div>
+      <div class="grid grid-2">
+        <div class="bar-chart"><h3>🔥 Most Popular Courses</h3><div id="bar-popular"></div></div>
+        <div class="bar-chart"><h3>⭐ Highest Rated</h3><div id="bar-rated"></div></div>
+      </div>
+      <div class="bar-chart" style="margin-top:16px"><h3>📚 Most Saved Courses</h3><div id="bar-saved" style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px"></div></div>
+    </div>
+
+    <!-- ===== FAVORITES ===== -->
+    <div id="sec-favorites" class="section">
+      <div class="sec-header"><div><div class="sec-title">❤️ My Favorites</div><div class="sec-sub">Your saved courses</div></div></div>
+      <div id="fav-list"></div>
+    </div>
+
+    <!-- ===== CAREER ===== -->
+    <div id="sec-career" class="section">
+      <div class="sec-header"><div><div class="sec-title">🚀 Career Mapping</div><div class="sec-sub">Job roles, skills & salary insights per course</div></div></div>
+      <div style="margin-bottom:16px">
+        <select class="form-select" id="career-select" onchange="renderCareer()" style="width:280px">
+          <option value="">Select a course...</option>
+        </select>
+      </div>
+      <div id="career-content"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"><span class="toast-icon">✅</span><span id="toast-msg">Saved!</span></div>
+
+<script>
+// ===================== DATA =====================
+const CATEGORIES = [
+  {id:'ai',icon:'🤖',title:'Artificial Intelligence',desc:'Machine perception, reasoning, and decision-making systems',color:'accent',tags:['Hot 🔥','Advanced'],difficulty:'Beginner–Advanced'},
+  {id:'ml',icon:'🧠',title:'Machine Learning',desc:'Algorithms that learn from data and improve over time',color:'teal',tags:['Popular','In Demand'],difficulty:'Intermediate'},
+  {id:'ds',icon:'📊',title:'Data Science',desc:'Extract insights from complex datasets using statistics & ML',color:'blue',tags:['Top Paid','Growing'],difficulty:'Beginner–Advanced'},
+  {id:'web',icon:'🌐',title:'Web Development',desc:'Build modern, responsive websites and web applications',color:'green',tags:['Beginner Friendly','Versatile'],difficulty:'Beginner'},
+  {id:'cyber',icon:'🛡️',title:'Cybersecurity',desc:'Protect systems, networks, and data from digital attacks',color:'rose',tags:['Critical','High Salary'],difficulty:'Intermediate'},
+  {id:'cloud',icon:'☁️',title:'Cloud Computing',desc:'AWS, Azure, GCP — modern infrastructure and services',color:'amber',tags:['Certifiable','Remote Jobs'],difficulty:'Intermediate'},
+  {id:'mobile',icon:'📱',title:'Mobile App Dev',desc:'iOS and Android app development with Flutter & React Native',color:'teal',tags:['Entrepreneurial','Freelance'],difficulty:'Intermediate'},
+  {id:'uiux',icon:'🎨',title:'UI/UX Design',desc:'User interface and experience design for digital products',color:'rose',tags:['Creative','Portfolio'],difficulty:'Beginner'},
+  {id:'devops',icon:'⚙️',title:'DevOps',desc:'CI/CD, Docker, Kubernetes, and infrastructure automation',color:'blue',tags:['Engineering','High Demand'],difficulty:'Advanced'},
+  {id:'prog',icon:'💻',title:'Programming Languages',desc:'Python, Java, C++, Rust, Go — core programming skills',color:'accent',tags:['Foundation','Essential'],difficulty:'Beginner'},
+];
+
+const COURSE_DATA = {
+  ai:{
+    overview:'Artificial Intelligence (AI) is the simulation of human intelligence in machines. This course covers neural networks, NLP, computer vision, and AI ethics.',
+    skills:['Python','TensorFlow','PyTorch','Neural Networks','Computer Vision','NLP','Deep Learning','Reinforcement Learning'],
+    prerequisites:['Python basics','Linear algebra','Statistics fundamentals'],
+    duration:'6–12 months',difficulty:'Intermediate to Advanced',
+    certification:true,
+    jobs:['AI Engineer','ML Researcher','Computer Vision Engineer','NLP Engineer','AI Product Manager'],
+    growth:['Junior AI Dev','AI Engineer','Senior AI Engineer','AI Architect','Head of AI'],
+    salaries:[{role:'AI Engineer',min:90,max:150},{role:'ML Researcher',min:100,max:180},{role:'Computer Vision Eng',min:85,max:140}],
+    internships:['Google Brain','DeepMind','OpenAI','Meta AI','Microsoft Research'],
+  },
+  ml:{
+    overview:'Machine Learning teaches computers to learn from data. Topics include supervised, unsupervised, reinforcement learning, and real-world deployment.',
+    skills:['Python','Scikit-learn','Pandas','NumPy','TensorFlow','Feature Engineering','Model Evaluation'],
+    prerequisites:['Python','Statistics','Linear algebra'],
+    duration:'4–8 months',difficulty:'Intermediate',
+    certification:true,
+    jobs:['ML Engineer','Data Scientist','Research Scientist','Analytics Engineer'],
+    growth:['ML Intern','Junior ML Eng','ML Engineer','Senior ML Eng','ML Tech Lead'],
+    salaries:[{role:'ML Engineer',min:80,max:140},{role:'Research Scientist',min:100,max:170}],
+    internships:['Google','Amazon','Netflix','Airbnb','Spotify'],
+  },
+  ds:{
+    overview:'Data Science combines statistics, programming, and domain knowledge to extract insights from data and drive business decisions.',
+    skills:['Python','R','SQL','Pandas','Matplotlib','Tableau','Power BI','Statistical Analysis'],
+    prerequisites:['Basic math','Excel','Curiosity!'],
+    duration:'3–9 months',difficulty:'Beginner to Advanced',
+    certification:true,
+    jobs:['Data Scientist','Data Analyst','Business Intelligence Analyst','Data Engineer'],
+    growth:['Data Analyst','Junior Data Scientist','Data Scientist','Senior DS','Data Science Manager'],
+    salaries:[{role:'Data Scientist',min:75,max:130},{role:'Data Analyst',min:50,max:90},{role:'Data Engineer',min:85,max:145}],
+    internships:['Deloitte','PwC','McKinsey','Uber','LinkedIn'],
+  },
+  web:{
+    overview:'Web Development covers building websites and apps from front-end (HTML, CSS, JS, React) to back-end (Node, databases, APIs) and deployment.',
+    skills:['HTML','CSS','JavaScript','React','Node.js','REST APIs','SQL','Git'],
+    prerequisites:['Basic computer skills','Problem-solving mindset'],
+    duration:'3–6 months',difficulty:'Beginner',
+    certification:true,
+    jobs:['Frontend Dev','Full-Stack Dev','Backend Engineer','Web Designer'],
+    growth:['Junior Dev','Developer','Senior Dev','Tech Lead','Engineering Manager'],
+    salaries:[{role:'Frontend Dev',min:55,max:100},{role:'Full-Stack Dev',min:65,max:120},{role:'Backend Eng',min:70,max:130}],
+    internships:['Startups','Agencies','IBM','Infosys','Wipro'],
+  },
+  cyber:{
+    overview:'Cybersecurity protects digital systems, networks, and data from hackers and cyber threats. Covers ethical hacking, network security, and compliance.',
+    skills:['Networking','Linux','Ethical Hacking','Penetration Testing','SIEM','Cryptography','Python'],
+    prerequisites:['Basic networking','Linux fundamentals'],
+    duration:'6–12 months',difficulty:'Intermediate',
+    certification:true,
+    jobs:['Security Analyst','Penetration Tester','SOC Analyst','Security Engineer','CISO'],
+    growth:['Security Intern','SOC Analyst','Security Engineer','Security Architect','CISO'],
+    salaries:[{role:'Pen Tester',min:80,max:150},{role:'Security Analyst',min:65,max:110},{role:'Security Architect',min:110,max:180}],
+    internships:['Palo Alto Networks','CrowdStrike','Deloitte Cyber','IBM Security'],
+  },
+  cloud:{
+    overview:'Cloud Computing covers AWS, Azure, and Google Cloud — managing infrastructure, serverless, containers, and cloud-native application development.',
+    skills:['AWS','Azure','GCP','Docker','Kubernetes','Terraform','CI/CD','Linux'],
+    prerequisites:['Networking basics','Linux','Programming basics'],
+    duration:'4–8 months',difficulty:'Intermediate',
+    certification:true,
+    jobs:['Cloud Architect','DevOps Engineer','Cloud Engineer','Solutions Architect'],
+    growth:['Cloud Support','Cloud Engineer','Senior Cloud Eng','Cloud Architect','Principal Architect'],
+    salaries:[{role:'Cloud Architect',min:100,max:180},{role:'DevOps Eng',min:85,max:145},{role:'Cloud Engineer',min:75,max:130}],
+    internships:['AWS','Microsoft Azure','Google Cloud','Accenture','Cognizant'],
+  },
+  mobile:{
+    overview:'Mobile App Development covers building iOS and Android apps using Flutter, React Native, Swift, and Kotlin for production-grade mobile experiences.',
+    skills:['Flutter','React Native','Swift','Kotlin','Firebase','REST APIs','UI Design'],
+    prerequisites:['JavaScript or Dart basics','Basic programming'],
+    duration:'4–7 months',difficulty:'Intermediate',
+    certification:false,
+    jobs:['Mobile Developer','iOS Developer','Android Developer','Flutter Developer'],
+    growth:['Intern','Junior Mobile Dev','Mobile Dev','Senior Mobile Dev','Lead Mobile Eng'],
+    salaries:[{role:'Flutter Dev',min:60,max:110},{role:'iOS Dev',min:70,max:130},{role:'Android Dev',min:65,max:120}],
+    internships:['Zomato','Swiggy','PhonePe','Paytm','Meesho'],
+  },
+  uiux:{
+    overview:'UI/UX Design covers user research, wireframing, prototyping, and designing intuitive digital interfaces using Figma and design thinking principles.',
+    skills:['Figma','Adobe XD','User Research','Wireframing','Prototyping','Design Systems','Accessibility'],
+    prerequisites:['Creative mindset','No coding needed'],
+    duration:'2–5 months',difficulty:'Beginner',
+    certification:false,
+    jobs:['UI Designer','UX Designer','Product Designer','Design Lead'],
+    growth:['UI Intern','Junior Designer','UX Designer','Senior UX Designer','Design Director'],
+    salaries:[{role:'UI Designer',min:45,max:90},{role:'UX Designer',min:55,max:110},{role:'Product Designer',min:70,max:140}],
+    internships:['Google','Figma','Canva','HubSpot','Adobe'],
+  },
+  devops:{
+    overview:'DevOps bridges development and operations through CI/CD pipelines, containerization, orchestration, infrastructure-as-code, and monitoring.',
+    skills:['Docker','Kubernetes','Jenkins','GitHub Actions','Terraform','Ansible','Prometheus','Linux'],
+    prerequisites:['Linux','Programming basics','Cloud basics'],
+    duration:'5–9 months',difficulty:'Advanced',
+    certification:true,
+    jobs:['DevOps Engineer','Site Reliability Engineer','Platform Engineer','Cloud DevOps'],
+    growth:['Junior DevOps','DevOps Eng','Senior DevOps','Principal Eng','VP of Engineering'],
+    salaries:[{role:'DevOps Engineer',min:85,max:150},{role:'SRE',min:95,max:165},{role:'Platform Eng',min:90,max:160}],
+    internships:['HashiCorp','RedHat','Atlassian','GitLab','Cloudflare'],
+  },
+  prog:{
+    overview:'Master programming fundamentals with Python, Java, C++, Go, or Rust. Build algorithms, data structures, and real-world problem-solving skills.',
+    skills:['Python','Java','C++','Go','Rust','Data Structures','Algorithms','OOP','Functional Programming'],
+    prerequisites:['None for beginners','Logic & problem-solving mindset'],
+    duration:'2–6 months',difficulty:'Beginner',
+    certification:false,
+    jobs:['Software Developer','Backend Engineer','Systems Programmer','Automation Engineer'],
+    growth:['Programming Trainee','Junior Dev','Developer','Senior Dev','Software Architect'],
+    salaries:[{role:'Software Dev',min:50,max:100},{role:'Backend Eng',min:65,max:120},{role:'Systems Programmer',min:75,max:135}],
+    internships:['TCS','Infosys','HCL','Capgemini','Accenture'],
+  },
+};
+
+const PLATFORMS = [
+  {name:'Coursera',icon:'🎓',rating:4.7,cost:'Free/Paid',duration:'Flexible',url:'https://coursera.org',color:'blue'},
+  {name:'Udemy',icon:'🎯',rating:4.5,cost:'Paid (Sale)',duration:'Self-paced',url:'https://udemy.com',color:'rose'},
+  {name:'edX',icon:'📚',rating:4.6,cost:'Free/Paid',duration:'Structured',url:'https://edx.org',color:'accent'},
+  {name:'Udacity',icon:'🚀',rating:4.4,cost:'Paid',duration:'3–6 months',url:'https://udacity.com',color:'teal'},
+  {name:'Skillshare',icon:'🎨',rating:4.3,cost:'Subscription',duration:'Short courses',url:'https://skillshare.com',color:'amber'},
+  {name:'LinkedIn Learning',icon:'💼',rating:4.5,cost:'Subscription',duration:'1–10 hrs',url:'https://linkedin.com/learning',color:'blue'},
+  {name:'Simplilearn',icon:'⚡',rating:4.4,cost:'Paid',duration:'3–6 months',url:'https://simplilearn.com',color:'green'},
+  {name:'Great Learning',icon:'🌟',rating:4.5,cost:'Free/Paid',duration:'Flexible',url:'https://greatlearning.in',color:'amber'},
+  {name:'NPTEL',icon:'🏛️',rating:4.6,cost:'Free',duration:'12 weeks',url:'https://nptel.ac.in',color:'teal'},
+  {name:'freeCodeCamp',icon:'🔥',rating:4.8,cost:'Free',duration:'Self-paced',url:'https://freecodecamp.org',color:'rose'},
+];
+
+const ROADMAPS = {
+  'Data Science':['Python basics','NumPy & Pandas','Data Visualization','Statistics','SQL & Databases','Machine Learning','Deep Learning','Feature Engineering','Model Deployment','Real Projects','Portfolio Building','Interview Prep'],
+  'Artificial Intelligence':['Python & Math','ML Fundamentals','Neural Networks','Computer Vision','Natural Language Processing','Reinforcement Learning','MLOps','AI Ethics','Research Papers','AI Projects','Open Source Contributions','Specialization'],
+  'Machine Learning':['Python','NumPy & Pandas','Statistics','Data Cleaning','Supervised Learning','Unsupervised Learning','Model Evaluation','Feature Engineering','Deep Learning','ML Deployment','Kaggle Projects','Job Ready'],
+  'Web Development':['HTML & CSS','JavaScript','React.js','Node.js & Express','Databases (SQL)','REST APIs','Authentication','Git & GitHub','Deployment (Vercel)','Projects','Testing','Job Applications'],
+  'Cybersecurity':['Networking Basics','Linux Fundamentals','Python Scripting','Web Security','Ethical Hacking','Penetration Testing','SIEM Tools','Incident Response','CEH / CompTIA','CTF Challenges','Bug Bounty','Career Ready'],
+  'Cloud Computing':['Linux & Networking','Cloud Concepts','AWS Fundamentals','IAM & Security','Compute & Storage','Databases in Cloud','Docker & Kubernetes','Terraform (IaC)','CI/CD Pipelines','AWS Solutions Architect','Cloud Projects','Cloud Cert'],
+};
+
+const RECOMMENDATIONS = {
+  default:[
+    {title:'Machine Learning A–Z',match:96,platform:'Udemy',level:'Beginner',reason:'Perfect starter with hands-on Python & ML',duration:'44h'},
+    {title:'Deep Learning Specialization',match:91,platform:'Coursera',level:'Intermediate',reason:'Andrew Ng\'s iconic specialization — industry standard',duration:'3 months'},
+    {title:'Data Science Professional',match:87,platform:'edX',level:'Intermediate',reason:'Comprehensive DS track with IBM certification',duration:'5 months'},
+    {title:'Full-Stack Web Dev Bootcamp',match:84,platform:'Udemy',level:'Beginner',reason:'Most popular bootcamp, 65-hour complete course',duration:'65h'},
+    {title:'AWS Solutions Architect',match:80,platform:'Udacity',level:'Advanced',reason:'High-value cloud cert with strong job ROI',duration:'4 months'},
+  ]
+};
+
+let favorites = JSON.parse(localStorage.getItem('cc_favs') || '[]');
+let chipSelections = {};
+let currentCourse = null;
+let chatHistory = [];
+let lightMode = false;
+let currentRoadmap = 'Data Science';
+
+// ===================== INIT =====================
+function init(){
+  renderCategories();
+  renderRoadmapTabs();
+  renderRoadmap(currentRoadmap);
+  renderCompareSelects();
+  renderTrending();
+  renderFavorites();
+  renderCareerSelects();
+  updateFavBadge();
+}
+
+// ===================== NAVIGATION =====================
+function navigate(section){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+section).classList.add('active');
+  const navMap={home:'Explore Courses',recommend:'AI Recommendations',roadmap:'Learning Roadmaps',compare:'Compare Courses',chat:'AI Career Guide',trending:'Trending Dashboard',favorites:'My Favorites',career:'Career Mapping',detail:'Course Details'};
+  document.getElementById('page-title').textContent=navMap[section]||'';
+  const idx=['home','recommend','roadmap','compare','chat','trending','favorites','career'];
+  const navItems=document.querySelectorAll('.nav-item');
+  const si=idx.indexOf(section);
+  if(si>=0) navItems[si].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===================== CATEGORIES =====================
+function renderCategories(){
+  const grid=document.getElementById('categoryGrid');
+  const colorMap={accent:'tag-accent',teal:'tag-teal',blue:'tag-blue',green:'tag-green',rose:'tag-rose',amber:'tag-amber'};
+  grid.innerHTML=CATEGORIES.map(c=>`
+    <div class="card" onclick="openCourse('${c.id}')">
+      <span class="card-icon">${c.icon}</span>
+      <div class="card-title">${c.title}</div>
+      <div class="card-desc">${c.desc}</div>
+      <div class="card-footer">
+        <span class="tag ${colorMap[c.color]||'tag-accent'}">${c.tags[0]}</span>
+        <button class="explore-btn" onclick="event.stopPropagation();openCourse('${c.id}')">Explore →</button>
+      </div>
+    </div>`).join('');
+}
+
+// ===================== COURSE DETAIL =====================
+function openCourse(id){
+  currentCourse=id;
+  const cat=CATEGORIES.find(c=>c.id===id);
+  const data=COURSE_DATA[id];
+  const isFav=favorites.includes(id);
+  const dc=document.getElementById('detail-content');
+  const stars='★'.repeat(Math.round(4.6));
+  dc.innerHTML=`
+    <div class="detail-hero">
+      <div class="detail-icon">${cat.icon}</div>
+      <div class="detail-info">
+        <h2>${cat.title}</h2>
+        <div class="detail-meta">
+          <span class="tag tag-blue">⏱ ${data.duration}</span>
+          <span class="tag tag-amber">📊 ${data.difficulty}</span>
+          ${data.certification?'<span class="tag tag-green">✅ Certificate</span>':''}
+          <span class="tag tag-accent">⭐ 4.6/5.0</span>
+        </div>
+        <p class="detail-desc">${data.overview}</p>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="btn btn-primary" onclick="navigate('recommend')">Get Personalized Path →</button>
+          <button class="btn btn-ghost" id="fav-btn" onclick="toggleFav('${id}')">${isFav?'❤️ Saved':'🤍 Save Course'}</button>
+        </div>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div>
+        <div class="info-card" style="margin-bottom:12px">
+          <h3>🛠️ Skills You'll Learn</h3>
+          <div>${data.skills.map(s=>`<span class="skill-chip">✓ ${s}</span>`).join('')}</div>
+        </div>
+        <div class="info-card" style="margin-bottom:12px">
+          <h3>🔖 Prerequisites</h3>
+          ${data.prerequisites.map(p=>`<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2)"><span style="color:var(--teal)">→</span>${p}</div>`).join('')}
+        </div>
+        <div class="info-card">
+          <h3>💰 Salary Insights</h3>
+          ${data.salaries.map(s=>`
+            <div class="salary-bar">
+              <span class="salary-label">${s.role}</span>
+              <div class="salary-track"><div class="salary-fill" style="width:${(s.max/180*100).toFixed(0)}%"></div></div>
+              <span class="salary-val">$${s.min}k–${s.max}k</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="info-card" style="margin-bottom:12px">
+          <h3>💼 Career Opportunities</h3>
+          ${data.jobs.map(j=>`<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;display:flex;gap:8px"><span style="color:var(--accent2)">›</span>${j}</div>`).join('')}
+        </div>
+        <div class="info-card">
+          <h3>🏆 Top Internships</h3>
+          ${data.internships.map((i,idx)=>`<div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)">${idx+1}. ${i}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="sec-header" style="margin-top:20px"><div><div class="sec-title">📍 Where to Learn</div><div class="sec-sub">Available on these platforms</div></div></div>
+    <div class="grid grid-4">
+      ${PLATFORMS.slice(0,8).map(p=>`
+        <div class="platform-card">
+          <div class="platform-header">
+            <div class="platform-logo" style="background:var(--bg3)">${p.icon}</div>
+            <div><div class="platform-name">${p.name}</div><div class="platform-tag">${p.cost}</div></div>
+          </div>
+          <div class="platform-meta">
+            <span class="stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5-Math.floor(p.rating))}</span>
+            <span class="tag ${p.cost.includes('Free')?'tag-green':'tag-amber'}">${p.cost.includes('Free')?'Free':'Paid'}</span>
+          </div>
+          <div style="font-size:11px;color:var(--text3)">⏱ ${p.duration}</div>
+          <button class="platform-btn" onclick="openUrl('${p.url}')">Visit ${p.name} ↗</button>
+        </div>`).join('')}
+    </div>`;
+  navigate('detail');
+}
+
+function toggleFav(id){
+  if(favorites.includes(id)){
+    favorites=favorites.filter(f=>f!==id);
+    showToast('Removed from favorites');
+  } else {
+    favorites.push(id);
+    showToast('Added to favorites! ❤️');
+  }
+  localStorage.setItem('cc_favs',JSON.stringify(favorites));
+  updateFavBadge();
+  renderFavorites();
+  const btn=document.getElementById('fav-btn');
+  if(btn) btn.textContent=favorites.includes(id)?'❤️ Saved':'🤍 Save Course';
+}
+
+function updateFavBadge(){
+  document.getElementById('fav-badge').textContent=favorites.length;
+}
+
+// ===================== RECOMMENDATIONS =====================
+function selectChip(el,group){
+  document.querySelectorAll(`.chip[onclick*="'${group}'"]`).forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  chipSelections[group]=el.textContent.trim();
+}
+
+async function generateRecommendations(){
+  const interest=document.getElementById('r-interest').value;
+  const goal=document.getElementById('r-goal').value;
+  const level=chipSelections['level']||'Beginner';
+  const hours=chipSelections['hours']||'4–7 hrs';
+  const res=document.getElementById('rec-results');
+  res.innerHTML=`<div class="loading"><div class="spinner"></div>AI generating your personalized recommendations...</div>`;
+  
+  // Use Anthropic API
+  try {
+    const prompt=`You are an educational course recommendation expert. A student has the following profile:
+- Interest: ${interest||'General Tech'}
+- Goal: ${goal||'Skill Upgrade'}
+- Skill Level: ${level}
+- Weekly Study Hours: ${hours}
+
+Generate exactly 5 course recommendations in valid JSON array format. Each item must have these fields:
+title (string), platform (string, one of: Coursera/Udemy/edX/Udacity/LinkedIn Learning), match (number 70-99), level (string), reason (string, 1 sentence), duration (string), skills (array of 3-4 strings).
+
+Return ONLY the JSON array, no other text or markdown.`;
+    
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content.map(i=>i.text||'').join('');
+    let recs;
+    try { recs=JSON.parse(text.replace(/```json|```/g,'').trim()); }
+    catch(e){ recs=RECOMMENDATIONS.default; }
+    renderRecResults(recs);
+  } catch(e){
+    renderRecResults(RECOMMENDATIONS.default);
+  }
+}
+
+function renderRecResults(recs){
+  const res=document.getElementById('rec-results');
+  res.innerHTML=`<div class="sec-header"><div><div class="sec-title">Your Personalized Path</div><div class="sec-sub">${recs.length} AI-curated recommendations</div></div></div>`+
+  recs.map((r,i)=>`
+    <div class="rec-result">
+      <div class="rec-rank">${i+1}</div>
+      <div class="rec-info" style="flex:1">
+        <h4>${r.title}</h4>
+        <p>${r.reason||'Highly recommended for your profile'}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="tag tag-blue">${r.platform}</span>
+          <span class="tag tag-amber">${r.level}</span>
+          <span class="tag tag-teal">⏱ ${r.duration}</span>
+        </div>
+        ${r.skills?`<div>${(r.skills||[]).slice(0,4).map(s=>`<span class="skill-chip">${s}</span>`).join('')}</div>`:''}
+      </div>
+      <div style="text-align:center;flex-shrink:0">
+        <div class="match-bar"><div class="match-fill" style="width:${r.match}%"></div></div>
+        <div style="display:flex;align-items:center;justify-content:center;margin-top:4px"><span class="match-text">${r.match}% match</span></div>
+      </div>
+    </div>`).join('');
+}
+
+// ===================== ROADMAP =====================
+function renderRoadmapTabs(){
+  const tabs=document.getElementById('roadmap-tabs');
+  tabs.innerHTML=Object.keys(ROADMAPS).map(r=>`<div class="road-tab ${r===currentRoadmap?'active':''}" onclick="selectRoadmap('${r}')">${r}</div>`).join('');
+}
+
+function selectRoadmap(name){
+  currentRoadmap=name;
+  document.querySelectorAll('.road-tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  renderRoadmap(name);
+}
+
+function renderRoadmap(name){
+  const steps=ROADMAPS[name];
+  const track=document.getElementById('roadmap-track');
+  const milestones=[2,5,8,11];
+  track.innerHTML=steps.map((s,i)=>`
+    ${i>0?`<div class="road-connector"></div>`:''}
+    <div class="road-node ${milestones.includes(i)?'milestone':''}" onclick="showToast('📌 '+s)">
+      <div class="road-num">${i+1}</div>
+      <div class="road-text"><h4>${s}</h4><p>${i<2?'Foundation':i<5?'Core skills':i<8?'Advanced':i<11?'Specialization':'Ready!'}</p></div>
+      ${milestones.includes(i)?`<span class="tag tag-teal" style="flex-shrink:0">Milestone</span>`:''}
+    </div>`).join('');
+  
+  const panel=document.getElementById('roadmap-panel');
+  panel.innerHTML=`
+    <div class="panel-card">
+      <h3>📊 Track Overview</h3>
+      <div style="font-size:13px;color:var(--text2);line-height:1.8">
+        <div>📌 Steps: <strong style="color:var(--text)">${steps.length}</strong></div>
+        <div>⏱ Est. Duration: <strong style="color:var(--text)">4–8 months</strong></div>
+        <div>🎯 Milestones: <strong style="color:var(--teal)">${milestones.length} checkpoints</strong></div>
+      </div>
+    </div>
+    <div class="panel-card">
+      <h3>💡 Pro Tips</h3>
+      <div style="font-size:12px;color:var(--text2);line-height:1.8">
+        <div>→ Build a project each month</div>
+        <div>→ Join study communities</div>
+        <div>→ Contribute to open source</div>
+        <div>→ Document everything</div>
+      </div>
+    </div>
+    <div class="panel-card">
+      <h3>🏆 Top Resources</h3>
+      ${PLATFORMS.slice(0,4).map(p=>`<div style="font-size:12px;padding:5px 0;border-bottom:1px solid var(--border);color:var(--text2)">${p.icon} ${p.name}</div>`).join('')}
+    </div>`;
+}
+
+// ===================== COMPARISON =====================
+function renderCompareSelects(){
+  const opts=CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join('');
+  ['comp-a','comp-b','comp-c'].forEach(id=>{
+    const sel=document.getElementById(id);
+    sel.innerHTML=sel.innerHTML.split('</option>')[0]+'</option>'+opts;
+  });
+  document.getElementById('comp-a').value='ai';
+  document.getElementById('comp-b').value='ml';
+  updateComparison();
+}
+
+function updateComparison(){
+  const ids=['comp-a','comp-b','comp-c'].map(id=>document.getElementById(id).value).filter(Boolean);
+  if(ids.length<2){document.getElementById('comparison-result').innerHTML='<p style="color:var(--text3);text-align:center;padding:30px">Select at least 2 courses to compare</p>';return;}
+  
+  const courses=ids.map(id=>({...CATEGORIES.find(c=>c.id===id),...COURSE_DATA[id]}));
+  const metrics=[
+    {key:'Duration',vals:courses.map(c=>c.duration||'N/A')},
+    {key:'Difficulty',vals:courses.map(c=>c.difficulty||'N/A')},
+    {key:'Certification',vals:courses.map(c=>c.certification?'✅ Yes':'❌ No')},
+    {key:'Prerequisites',vals:courses.map(c=>(c.prerequisites||[]).length+' items')},
+    {key:'Career Options',vals:courses.map(c=>(c.jobs||[]).length+' roles')},
+    {key:'Skills Covered',vals:courses.map(c=>(c.skills||[]).length+' skills')},
+    {key:'Avg Salary',vals:courses.map(c=>c.salaries?'$'+(c.salaries[0].min)+'k–$'+(c.salaries[0].max)+'k':'N/A')},
+  ];
+  
+  const colW=`repeat(${1+courses.length},1fr)`;
+  let html=`<div class="comparison-table">
+    <div class="comp-header" style="grid-template-columns:${colW}">
+      <div class="comp-cell label">Metric</div>
+      ${courses.map(c=>`<div class="comp-cell" style="font-weight:700;font-size:13px">${c.icon} ${c.title}</div>`).join('')}
+    </div>`;
+  
+  metrics.forEach(m=>{
+    html+=`<div class="comp-row" style="grid-template-columns:${colW}">
+      <div class="comp-cell label">${m.key}</div>
+      ${m.vals.map((v,i)=>`<div class="comp-cell">${v}</div>`).join('')}
+    </div>`;
+  });
+  html+='</div>';
+  document.getElementById('comparison-result').innerHTML=html;
+}
+
+// ===================== CHATBOT =====================
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const msg=input.value.trim();
+  if(!msg) return;
+  input.value='';
+  appendMsg('user',msg);
+  chatHistory.push({role:'user',content:msg});
+  
+  // Typing indicator
+  const typingId='typing-'+Date.now();
+  appendTyping(typingId);
+  
+  try {
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'You are CourseCompass AI, an expert educational career counselor specializing in tech courses and career paths. Give concise, practical advice about learning paths, courses, skills, certifications, salaries, and career development. Keep responses to 3-5 sentences max. Be friendly, encouraging, and specific.',
+        messages:chatHistory.slice(-10)
+      })
+    });
+    const data=await resp.json();
+    const reply=data.content.map(i=>i.text||'').join('').trim();
+    removeEl(typingId);
+    appendMsg('bot',reply);
+    chatHistory.push({role:'assistant',content:reply});
+  } catch(e){
+    removeEl(typingId);
+    const fallbacks={
+      'data scient':'To become a Data Scientist, start with Python and statistics, then learn Pandas, NumPy, and Matplotlib. Progress to ML with Scikit-learn, and build 3-5 portfolio projects. Coursera\'s IBM Data Science Certificate is an excellent starting point!',
+      'cloud':'For cloud certifications, AWS Solutions Architect Associate is the most valuable for job opportunities, followed by Google Cloud Professional. Start with ACloudGuru or A Cloud Guru free tier to practice hands-on labs.',
+      'ai':'AI engineers need strong Python skills, deep learning frameworks (TensorFlow/PyTorch), math (linear algebra, calculus), and ML fundamentals. The Deep Learning Specialization by Andrew Ng on Coursera is the gold standard starting point.',
+      'web':'For web development, follow this path: HTML/CSS → JavaScript → React → Node.js → databases. The Odin Project (free) or Angela Yu\'s Udemy bootcamp are highly recommended. Build projects throughout your journey!',
+    };
+    const key=Object.keys(fallbacks).find(k=>msg.toLowerCase().includes(k));
+    appendMsg('bot',key?fallbacks[key]:'Great question! I recommend starting with a structured learning path. Check out Coursera or Udemy for comprehensive courses, and always build projects alongside your studies. Would you like specific course recommendations?');
+  }
+}
+
+function sendSuggestion(el){
+  document.getElementById('chat-input').value=el.textContent.replace(/^[^\s]+\s/,'');
+  sendChat();
+}
+
+function appendMsg(role,text){
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className=`msg ${role}`;
+  div.innerHTML=`<div class="msg-avatar">${role==='bot'?'🤖':'👤'}</div><div class="msg-bubble">${text}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function appendTyping(id){
+  const msgs=document.getElementById('chat-messages');
+  const div=document.createElement('div');
+  div.className='msg bot';div.id=id;
+  div.innerHTML=`<div class="msg-avatar">🤖</div><div class="msg-bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function removeEl(id){const el=document.getElementById(id);if(el)el.remove();}
+
+// ===================== TRENDING =====================
+function renderTrending(){
+  document.getElementById('trend-metrics').innerHTML=`
+    <div class="trend-metric"><div class="trend-num">2.4M</div><div class="trend-label">Active Learners</div><div class="trend-up">↑ 18% this month</div></div>
+    <div class="trend-metric"><div class="trend-num">847</div><div class="trend-label">New Courses Added</div><div class="trend-up">↑ 12% vs last month</div></div>
+    <div class="trend-metric"><div class="trend-num">94%</div><div class="trend-label">Completion Rate</div><div class="trend-up">↑ 6% improvement</div></div>`;
+  
+  const popular=[['Machine Learning','89%'],['Web Development','84%'],['Data Science','79%'],['Cloud Computing','73%'],['AI / Deep Learning','68%']];
+  document.getElementById('bar-popular').innerHTML=popular.map(([n,v])=>`
+    <div class="bar-row"><span class="bar-label">${n}</span><div class="bar-track"><div class="bar-fill" style="width:${v}"></div></div><span class="bar-val">${v}</span></div>`).join('');
+  
+  const rated=[['freeCodeCamp','4.9/5'],['Deep Learning AI','4.8/5'],['The Odin Project','4.8/5'],['CS50 Harvard','4.7/5'],['AWS Training','4.7/5']];
+  document.getElementById('bar-rated').innerHTML=rated.map(([n,v])=>`
+    <div class="bar-row"><span class="bar-label">${n}</span><div class="bar-track"><div class="bar-fill" style="width:${parseInt(v)*20}%"></div></div><span class="bar-val">${v}</span></div>`).join('');
+  
+  const saved=[['Python for Everybody','142k'],['ML A–Z (Udemy)','128k'],['React – Full Course','115k'],['AWS Solutions Arch','102k'],['CS50 – Harvard','98k'],['Docker & Kubernetes','89k'],['JavaScript Bootcamp','84k'],['Data Science IBM','77k']];
+  document.getElementById('bar-saved').innerHTML=saved.map(([n,v])=>`
+    <div class="bar-row"><span class="bar-label" style="width:auto;flex:1">${n}</span><span class="bar-val" style="width:auto;color:var(--accent2)">${v} ❤️</span></div>`).join('');
+}
+
+// ===================== FAVORITES =====================
+function renderFavorites(){
+  const list=document.getElementById('fav-list');
+  if(!favorites.length){
+    list.innerHTML=`<div class="fav-empty"><span class="emoji">🤍</span><p>No saved courses yet</p><p style="font-size:12px;margin-top:8px">Explore categories and save courses you like!</p><button class="btn btn-primary" onclick="navigate('home')" style="margin-top:16px">Browse Courses</button></div>`;
+    return;
+  }
+  list.innerHTML=favorites.map(id=>{
+    const cat=CATEGORIES.find(c=>c.id===id);
+    const data=COURSE_DATA[id];
+    if(!cat) return '';
+    return `<div class="fav-card" onclick="openCourse('${id}')">
+      <div class="fav-icon">${cat.icon}</div>
+      <div class="fav-info"><h4>${cat.title}</h4><p>⏱ ${data.duration} · ${data.difficulty}</p>
+      <div style="display:flex;gap:6px;margin-top:4px">${cat.tags.map(t=>`<span class="tag tag-accent">${t}</span>`).join('')}</div></div>
+      <div class="fav-actions">
+        <button class="btn btn-ghost" onclick="event.stopPropagation();openCourse('${id}')" style="font-size:11px">View →</button>
+        <button class="remove-btn" onclick="event.stopPropagation();toggleFav('${id}')">Remove</button>
+      </div>
+    </div>`;}).join('');
+}
+
+// ===================== CAREER =====================
+function renderCareerSelects(){
+  const sel=document.getElementById('career-select');
+  sel.innerHTML='<option value="">Select a course...</option>'+CATEGORIES.map(c=>`<option value="${c.id}">${c.icon} ${c.title}</option>`).join('');
+}
+
+function renderCareer(){
+  const id=document.getElementById('career-select').value;
+  if(!id){document.getElementById('career-content').innerHTML='';return;}
+  const cat=CATEGORIES.find(c=>c.id===id);
+  const data=COURSE_DATA[id];
+  document.getElementById('career-content').innerHTML=`
+    <div class="career-grid">
+      <div class="career-card">
+        <h3>💼 Job Roles</h3>
+        ${data.jobs.map(j=>`<div class="job-role"><span class="role-dot"></span>${j}</div>`).join('')}
+      </div>
+      <div class="career-card">
+        <h3>🛠️ Required Skills</h3>
+        <div>${data.skills.slice(0,6).map(s=>`<span class="skill-chip">${s}</span>`).join('')}</div>
+      </div>
+      <div class="career-card">
+        <h3>📈 Career Growth Path</h3>
+        <div class="growth-path">${data.growth.map((g,i)=>`${i>0?'<span class="growth-arrow">→</span>':''}<div class="growth-step">${g}</div>`).join('')}</div>
+      </div>
+      <div class="career-card">
+        <h3>🏢 Internship Companies</h3>
+        ${data.internships.map((c,i)=>`<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;display:flex;gap:8px"><span style="color:var(--accent2);font-weight:700">${i+1}</span>${c}</div>`).join('')}
+      </div>
+    </div>
+    <div class="info-card" style="margin-top:16px">
+      <h3>💰 Salary Ranges by Role</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px">
+        ${data.salaries.map(s=>`
+          <div class="salary-bar">
+            <span class="salary-label">${s.role}</span>
+            <div class="salary-track"><div class="salary-fill" style="width:${(s.max/180*100).toFixed(0)}%"></div></div>
+            <span class="salary-val">$${s.min}k–$${s.max}k</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ===================== SEARCH =====================
+function handleSearch(query){
+  if(!query) return;
+  const q=query.toLowerCase();
+  const matches=CATEGORIES.filter(c=>c.title.toLowerCase().includes(q)||c.desc.toLowerCase().includes(q));
+  if(matches.length && document.getElementById('sec-home').classList.contains('active')){
+    document.getElementById('categoryGrid').innerHTML=matches.map(c=>`
+      <div class="card" onclick="openCourse('${c.id}')">
+        <span class="card-icon">${c.icon}</span>
+        <div class="card-title">${c.title}</div>
+        <div class="card-desc">${c.desc}</div>
+        <div class="card-footer"><span class="tag tag-accent">${c.tags[0]}</span><button class="explore-btn">Explore →</button></div>
+      </div>`).join('');
+  } else if(!query){
+    renderCategories();
+  }
+}
+
+// ===================== UTILS =====================
+function openUrl(url){window.open(url,'_blank');}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function toggleTheme(){
+  lightMode=!lightMode;
+  const root=document.documentElement;
+  if(lightMode){
+    root.style.setProperty('--bg','#f8f8ff');root.style.setProperty('--bg2','#f0f0fa');
+    root.style.setProperty('--bg3','#e8e8f5');root.style.setProperty('--bg4','#e0e0f0');
+    root.style.setProperty('--card','#ffffff');root.style.setProperty('--card2','#f5f5ff');
+    root.style.setProperty('--border','#d0d0e8');root.style.setProperty('--border2','#b8b8d8');
+    root.style.setProperty('--text','#1a1a2e');root.style.setProperty('--text2','#4a4a6a');
+    root.style.setProperty('--text3','#8888aa');
+    document.getElementById('themeToggle').innerHTML='☀️ <span>Light Mode</span>';
+  } else {
+    root.style.setProperty('--bg','#0a0a14');root.style.setProperty('--bg2','#111120');
+    root.style.setProperty('--bg3','#181830');root.style.setProperty('--bg4','#1e1e38');
+    root.style.setProperty('--card','#14142a');root.style.setProperty('--card2','#1a1a35');
+    root.style.setProperty('--border','#2a2a50');root.style.setProperty('--border2','#353560');
+    root.style.setProperty('--text','#e8e8f5');root.style.setProperty('--text2','#9898c0');
+    root.style.setProperty('--text3','#5858a0');
+    document.getElementById('themeToggle').innerHTML='🌙 <span>Dark Mode</span>';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
