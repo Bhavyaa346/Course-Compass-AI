@@ -104,7 +104,7 @@ Discover courses available on:
 
 ## 🌐 Live Demo
 
- https://bhavyaa346.github.io/Course-Compass-AI/
+Live Demo: https://bhavyaa346.github.io/Course-Compass-AI/
 
 ---
 
