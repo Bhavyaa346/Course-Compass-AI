@@ -77,28 +77,28 @@ Discover courses available on:
 
 ### 🏠 Home Page
 
-![Home Page](screenshot/home.png)
+![Home Page](Screenshot/home.png)
 
 ### 🤖 AI Recommendations
 
-![AI Recommendations](screenshot/AIrecommendations.png)
+![AI Recommendations](Screenshot/AIrecommendations.png)
 
 ### 🗺️ Learning Roadmaps
 
-![Learning Roadmaps](screenshot/Roadmap.png)
+![Learning Roadmaps](Screenshot/Roadmap.png)
 
 ### ⚖️ Course Comparison
 
-![Course Comparison](screenshot/coursecomp.png)
+![Course Comparison](Screenshot/coursecomp.png)
 
 ### 💖 Trending
 
-![Trending](screenshot/trending.png)
+![Trending](Screenshot/trending.png)
 
 ### 🚀 Career Mapping
 
-![Career Mapping](screenshot/carrermap1.png)
-![Career Mapping](screenshot/carrermap2.png)
+![Career Mapping](Screenshot/Carrermap1.png)
+![Career Mapping](Screenshot/Carrermap2.png)
 
 ---
 
